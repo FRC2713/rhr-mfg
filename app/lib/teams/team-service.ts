@@ -145,6 +145,101 @@ export async function joinTeam(
 }
 
 /**
+ * Returns all members of the caller's team.
+ */
+export async function getTeamMembers(
+  supabaseAuthId: string
+): Promise<{ onshape_user_id: string; name: string | null; supabase_auth_id: string | null }[]> {
+  const teamId = await getUserTeamId(supabaseAuthId);
+  if (!teamId) return [];
+
+  const { data, error } = await supabase
+    .from("users")
+    .select("onshape_user_id, name, supabase_auth_id")
+    .eq("team_id", teamId);
+
+  if (error) throw new Error(`Failed to fetch members: ${error.message}`);
+  return data ?? [];
+}
+
+/**
+ * Returns the team record for the given Supabase Auth user.
+ */
+export async function getTeam(supabaseAuthId: string): Promise<TeamRow | null> {
+  const teamId = await getUserTeamId(supabaseAuthId);
+  if (!teamId) return null;
+
+  const { data } = await supabase
+    .from("teams")
+    .select("*")
+    .eq("id", teamId)
+    .maybeSingle();
+
+  return data ?? null;
+}
+
+/**
+ * Removes a member from the team. Only the owner can do this.
+ * The owner cannot remove themselves.
+ */
+export async function removeMember(
+  teamId: string,
+  targetSupabaseAuthId: string,
+  requestingSupabaseAuthId: string
+): Promise<void> {
+  const { data: team } = await supabase
+    .from("teams")
+    .select("owner_id")
+    .eq("id", teamId)
+    .single();
+
+  if (!team || team.owner_id !== requestingSupabaseAuthId) {
+    throw new TeamServiceError("Only the team owner can remove members", "UNAUTHORIZED");
+  }
+
+  if (targetSupabaseAuthId === requestingSupabaseAuthId) {
+    throw new TeamServiceError("The owner cannot remove themselves", "UNAUTHORIZED");
+  }
+
+  const { error } = await supabase
+    .from("users")
+    .update({ team_id: null })
+    .eq("supabase_auth_id", targetSupabaseAuthId)
+    .eq("team_id", teamId);
+
+  if (error) throw new Error(`Failed to remove member: ${error.message}`);
+}
+
+/**
+ * Regenerates the invite code for a team. Only the owner can do this.
+ */
+export async function regenerateInviteCode(
+  teamId: string,
+  requestingSupabaseAuthId: string
+): Promise<string> {
+  const { data: team } = await supabase
+    .from("teams")
+    .select("owner_id")
+    .eq("id", teamId)
+    .single();
+
+  if (!team || team.owner_id !== requestingSupabaseAuthId) {
+    throw new TeamServiceError("Only the team owner can regenerate the invite code", "UNAUTHORIZED");
+  }
+
+  const newCode = generateInviteCode();
+
+  const { error } = await supabase
+    .from("teams")
+    .update({ invite_code: newCode })
+    .eq("id", teamId);
+
+  if (error) throw new Error(`Failed to regenerate invite code: ${error.message}`);
+
+  return newCode;
+}
+
+/**
  * Looks up whether the given Supabase Auth user already has a team.
  * Used at login time to decide whether to set the has_team cookie.
  */

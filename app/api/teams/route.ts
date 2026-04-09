@@ -1,8 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseServerClient } from "~/lib/supabase/server-client";
-import { createTeam, TeamServiceError } from "~/lib/teams/team-service";
+import { createTeam, getTeam, getTeamMembers, TeamServiceError } from "~/lib/teams/team-service";
 import { setHasTeam } from "~/lib/onshapeAuth";
+
+export async function GET(_request: NextRequest) {
+  try {
+    const supabase = await createSupabaseServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const [team, members] = await Promise.all([
+      getTeam(user.id),
+      getTeamMembers(user.id),
+    ]);
+
+    return NextResponse.json({ team, members, currentUserId: user.id });
+  } catch {
+    return NextResponse.json({ error: "Failed to fetch team" }, { status: 500 });
+  }
+}
 
 const createTeamSchema = z.object({
   name: z.string().min(1, "Team name is required").max(100),
