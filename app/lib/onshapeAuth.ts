@@ -17,6 +17,7 @@ const COOKIE_NAMES = {
   OAUTH_REDIRECT: "onshape_oauth_redirect",
   SB_ACCESS_TOKEN: "sb-access-token",
   SB_REFRESH_TOKEN: "sb-refresh-token",
+  HAS_TEAM: "has_team",
 } as const;
 
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
@@ -262,6 +263,24 @@ export async function setSupabaseSession(
   const options = getCookieOptions();
   cookieStore.set(COOKIE_NAMES.SB_ACCESS_TOKEN, accessToken, options);
   cookieStore.set(COOKIE_NAMES.SB_REFRESH_TOKEN, refreshToken, options);
+}
+
+/**
+ * Mark that the current user belongs to a team (lightweight middleware hint).
+ * @server-only
+ */
+export async function setHasTeam(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(COOKIE_NAMES.HAS_TEAM, "1", getCookieOptions());
+}
+
+/**
+ * Clear the has_team cookie (e.g., after being removed from a team).
+ * @server-only
+ */
+export async function clearHasTeam(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.delete(COOKIE_NAMES.HAS_TEAM);
 }
 
 /**

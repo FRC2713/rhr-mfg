@@ -5,7 +5,11 @@ export default function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
 
   // Skip authentication check for public routes
-  if (pathname.startsWith("/signin") || pathname.startsWith("/auth/")) {
+  if (
+    pathname.startsWith("/signin") ||
+    pathname.startsWith("/auth/") ||
+    pathname.startsWith("/onboarding")
+  ) {
     return NextResponse.next();
   }
 
@@ -55,7 +59,13 @@ export default function proxy(request: NextRequest) {
     return NextResponse.redirect(authUrl);
   }
 
-  // User is authenticated, proceed with the request
+  // Authenticated — check if they have a team yet
+  const hasTeam = request.cookies.get("has_team")?.value === "1";
+  if (!hasTeam && !pathname.startsWith("/api/")) {
+    return NextResponse.redirect(new URL("/onboarding", request.url));
+  }
+
+  // User is authenticated and has a team, proceed with the request
   return NextResponse.next();
 }
 

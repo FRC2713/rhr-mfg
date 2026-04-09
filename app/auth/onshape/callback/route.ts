@@ -7,10 +7,12 @@ import {
   clearOnshapeTokens,
   getOAuthRedirect,
   getOAuthState,
+  setHasTeam,
   setOnshapeTokens,
   setSupabaseSession,
 } from "~/lib/onshapeAuth";
 import { bridgeOnshapeToSupabase } from "~/lib/supabase/auth-bridge";
+import { getUserTeamId } from "~/lib/teams/team-service";
 import { setSupabaseAuthId, upsertUser } from "~/lib/supabase/users";
 
 export async function GET(request: Request) {
@@ -209,6 +211,12 @@ export async function GET(request: Request) {
           const session = await bridgeOnshapeToSupabase(userData.id);
           await setSupabaseSession(session.accessToken, session.refreshToken);
           await setSupabaseAuthId(userData.id, session.supabaseAuthId);
+
+          const teamId = await getUserTeamId(session.supabaseAuthId);
+          if (teamId) {
+            await setHasTeam();
+          }
+
           console.log("[AUTH CALLBACK] Supabase session established");
         } catch (bridgeError) {
           // Non-fatal for now — RLS enforcement comes in a later migration
