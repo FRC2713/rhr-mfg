@@ -8,7 +8,9 @@ import {
   getOAuthRedirect,
   getOAuthState,
   setOnshapeTokens,
+  setSupabaseSession,
 } from "~/lib/onshapeAuth";
+import { bridgeOnshapeToSupabase } from "~/lib/supabase/auth-bridge";
 import { upsertUser } from "~/lib/supabase/users";
 
 export async function GET(request: Request) {
@@ -199,6 +201,19 @@ export async function GET(request: Request) {
         } else {
           console.warn(
             "[AUTH CALLBACK] Failed to save user to database (non-fatal)"
+          );
+        }
+
+        // Create Supabase Auth session for this user
+        try {
+          const session = await bridgeOnshapeToSupabase(userData.id);
+          await setSupabaseSession(session.accessToken, session.refreshToken);
+          console.log("[AUTH CALLBACK] Supabase session established");
+        } catch (bridgeError) {
+          // Non-fatal for now — RLS enforcement comes in a later migration
+          console.error(
+            "[AUTH CALLBACK] Failed to establish Supabase session (non-fatal):",
+            bridgeError
           );
         }
       } else {

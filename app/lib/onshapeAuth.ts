@@ -15,6 +15,8 @@ const COOKIE_NAMES = {
   EXPIRES_AT: "onshape_expires_at",
   OAUTH_STATE: "onshape_oauth_state",
   OAUTH_REDIRECT: "onshape_oauth_redirect",
+  SB_ACCESS_TOKEN: "sb-access-token",
+  SB_REFRESH_TOKEN: "sb-refresh-token",
 } as const;
 
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
@@ -246,6 +248,30 @@ export function createClearTokenCookieString(): string {
   const clearState = `${COOKIE_NAMES.OAUTH_STATE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax`;
 
   return [clearAccess, clearRefresh, clearExpires, clearState].join(", ");
+}
+
+/**
+ * Set Supabase session tokens in cookies
+ * @server-only
+ */
+export async function setSupabaseSession(
+  accessToken: string,
+  refreshToken: string
+): Promise<void> {
+  const cookieStore = await cookies();
+  const options = getCookieOptions();
+  cookieStore.set(COOKIE_NAMES.SB_ACCESS_TOKEN, accessToken, options);
+  cookieStore.set(COOKIE_NAMES.SB_REFRESH_TOKEN, refreshToken, options);
+}
+
+/**
+ * Clear Supabase session cookies
+ * @server-only
+ */
+export async function clearSupabaseSession(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.delete(COOKIE_NAMES.SB_ACCESS_TOKEN);
+  cookieStore.delete(COOKIE_NAMES.SB_REFRESH_TOKEN);
 }
 
 /**
