@@ -39,8 +39,8 @@ export function DoneClient() {
   // Sort cards by date_updated (newest first)
   const sortedCards = useMemo(() => {
     return [...doneCards].sort((a, b) => {
-      const dateA = new Date(a.date_updated!).getTime();
-      const dateB = new Date(b.date_updated!).getTime();
+      const dateA = new Date(a.date_updated ?? 0).getTime();
+      const dateB = new Date(b.date_updated ?? 0).getTime();
       return dateB - dateA;
     });
   }, [doneCards]);

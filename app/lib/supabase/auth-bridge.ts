@@ -12,9 +12,15 @@
 import { createClient } from "@supabase/supabase-js";
 import "server-only";
 
-const supabaseUrl = process.env.SUPABASE_URL!;
-const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+if (!supabaseUrl || !supabaseServiceRoleKey || !supabaseAnonKey) {
+  throw new Error(
+    "Missing Supabase environment variables: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and NEXT_PUBLIC_SUPABASE_ANON_KEY are required"
+  );
+}
 
 // Admin client — only used here for auth.admin operations
 const adminClient = createClient(supabaseUrl, supabaseServiceRoleKey, {
