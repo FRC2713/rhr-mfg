@@ -95,6 +95,56 @@ export async function createTeam(
 }
 
 /**
+ * Joins a team using an invite code.
+ * Sets the user's team_id to the matching team.
+ */
+export async function joinTeam(
+  inviteCode: string,
+  supabaseAuthId: string
+): Promise<TeamRow> {
+  // Resolve user
+  const { data: user, error: userError } = await supabase
+    .from("users")
+    .select("onshape_user_id, team_id")
+    .eq("supabase_auth_id", supabaseAuthId)
+    .single();
+
+  if (userError || !user) {
+    throw new Error("User not found");
+  }
+
+  if (user.team_id) {
+    throw new TeamServiceError("User is already a member of a team", "ALREADY_IN_TEAM");
+  }
+
+  // Look up the team by invite code
+  const { data: team, error: teamError } = await supabase
+    .from("teams")
+    .select("*")
+    .eq("invite_code", inviteCode)
+    .maybeSingle();
+
+  if (teamError || !team) {
+    throw new TeamServiceError(
+      "Invalid invite code. Check with your team owner and try again.",
+      "INVALID_INVITE_CODE"
+    );
+  }
+
+  // Assign the user to the team
+  const { error: updateError } = await supabase
+    .from("users")
+    .update({ team_id: team.id })
+    .eq("supabase_auth_id", supabaseAuthId);
+
+  if (updateError) {
+    throw new Error(`Failed to join team: ${updateError.message}`);
+  }
+
+  return team;
+}
+
+/**
  * Looks up whether the given Supabase Auth user already has a team.
  * Used at login time to decide whether to set the has_team cookie.
  */
