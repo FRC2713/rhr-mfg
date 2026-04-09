@@ -58,6 +58,24 @@ export async function upsertUser(
 }
 
 /**
+ * Link a Supabase Auth UUID to an existing user record.
+ * Called after the Auth Bridge creates a session, so RLS can resolve auth.uid() → team_id.
+ */
+export async function setSupabaseAuthId(
+  onshapeUserId: string,
+  supabaseAuthId: string
+): Promise<void> {
+  const { error } = await supabase
+    .from("users")
+    .update({ supabase_auth_id: supabaseAuthId })
+    .eq("onshape_user_id", onshapeUserId);
+
+  if (error) {
+    console.error("[Users] Error setting supabase_auth_id:", error);
+  }
+}
+
+/**
  * Get user by Onshape user ID
  * @param onshapeUserId - The Onshape user ID to look up
  * @returns The user's name (first name + last initial) or null if not found

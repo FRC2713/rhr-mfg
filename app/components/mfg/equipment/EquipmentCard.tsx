@@ -22,7 +22,7 @@ export function EquipmentCard({
   onClick,
 }: EquipmentCardProps) {
   const firstImageUrl = Array.isArray(equipment.image_urls)
-    ? equipment.image_urls[0]
+    ? (equipment.image_urls as string[])[0]
     : null;
 
   return (

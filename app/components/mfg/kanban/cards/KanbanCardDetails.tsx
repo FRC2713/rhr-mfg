@@ -358,7 +358,7 @@ export function KanbanCardDetails({
         <SheetTitle className="text-xl">{card.title}</SheetTitle>
         <SheetDescription className="flex items-center gap-2">
           <Clock className="size-3" />
-          Created {formatDate(card.date_created)}
+          Created {formatDate(card.date_created!)}
           {card.created_by && ` by ${creator?.name || card.created_by}`}
         </SheetDescription>
       </SheetHeader>

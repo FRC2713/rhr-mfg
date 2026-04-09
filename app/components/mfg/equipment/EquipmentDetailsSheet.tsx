@@ -92,7 +92,7 @@ export function EquipmentDetailsSheet({
   }
 
   const imageUrls = Array.isArray(equipment.image_urls)
-    ? equipment.image_urls
+    ? (equipment.image_urls as string[])
     : [];
 
   return (

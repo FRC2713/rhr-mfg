@@ -50,7 +50,7 @@ export async function POST(
     }
 
     // Add the new image URL to the array
-    const currentImageUrls = equipment.image_urls || [];
+    const currentImageUrls = (equipment.image_urls as string[] | null) || [];
     const updatedImageUrls = [...currentImageUrls, imageUrl];
 
     // Update the equipment with the new image URL
@@ -93,8 +93,8 @@ export async function DELETE(
     }
 
     // Remove the image URL from the array
-    const currentImageUrls = equipment.image_urls || [];
-    const updatedImageUrls = currentImageUrls.filter((url) => url !== imageUrl);
+    const currentImageUrls = (equipment.image_urls as string[] | null) || [];
+    const updatedImageUrls = currentImageUrls.filter((url: string) => url !== imageUrl);
 
     // Delete the image from storage
     await deleteEquipmentImage(imageUrl);

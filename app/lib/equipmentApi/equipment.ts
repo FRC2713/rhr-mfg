@@ -1,6 +1,7 @@
 import { supabase } from "~/lib/supabase/client";
 import type {
   EquipmentRow,
+  EquipmentUpdate,
   ProcessRow,
 } from "~/lib/supabase/database.types";
 import { deleteEquipmentImage } from "./images";
@@ -163,7 +164,7 @@ export async function updateEquipment(
 ): Promise<EquipmentRow> {
   const { data, error } = await supabase
     .from("equipment")
-    .update(updates)
+    .update(updates as EquipmentUpdate)
     .eq("id", equipmentId)
     .select()
     .single();
@@ -214,7 +215,7 @@ export async function deleteEquipment(
 
   // Delete all associated images from storage
   if (equipmentData.image_urls) {
-    for (const imageUrl of equipmentData.image_urls) {
+    for (const imageUrl of equipmentData.image_urls as string[]) {
       await deleteEquipmentImage(imageUrl);
     }
   }

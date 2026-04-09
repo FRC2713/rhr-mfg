@@ -1,6 +1,7 @@
 import { supabase } from "~/lib/supabase/client";
 import type {
   KanbanCardRow,
+  KanbanCardUpdate,
   KanbanColumnConfig,
   ProcessRow,
 } from "~/lib/supabase/database.types";
@@ -187,7 +188,7 @@ export async function updateCard(
 
   const { data, error } = await supabase
     .from("kanban_cards")
-    .update(finalUpdates)
+    .update(finalUpdates as KanbanCardUpdate)
     .eq("id", cardId)
     .select()
     .single();

@@ -59,8 +59,8 @@ export function usePartsSort({
             const column = card.column_id ? columnById.get(card.column_id) : undefined;
             sortKeyCache.set(part.partNumber, {
               position: column?.position ?? Number.MAX_SAFE_INTEGER,
-              createdAt: new Date(card.date_created).getTime(),
-              updatedAt: new Date(card.date_updated).getTime(),
+              createdAt: new Date(card.date_created!).getTime(),
+              updatedAt: new Date(card.date_updated!).getTime(),
             });
           }
         }

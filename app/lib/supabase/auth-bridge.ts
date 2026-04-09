@@ -38,6 +38,7 @@ export interface SupabaseSession {
   accessToken: string;
   refreshToken: string;
   expiresAt: number;
+  supabaseAuthId: string;
 }
 
 /**
@@ -90,11 +91,12 @@ export async function bridgeOnshapeToSupabase(
     );
   }
 
-  const { access_token, refresh_token, expires_at } = sessionData.session;
+  const { access_token, refresh_token, expires_at, user } = sessionData.session;
 
   return {
     accessToken: access_token,
     refreshToken: refresh_token,
     expiresAt: (expires_at ?? Math.floor(Date.now() / 1000) + 3600) * 1000,
+    supabaseAuthId: user.id,
   };
 }

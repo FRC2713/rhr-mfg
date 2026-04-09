@@ -11,7 +11,7 @@ import {
   setSupabaseSession,
 } from "~/lib/onshapeAuth";
 import { bridgeOnshapeToSupabase } from "~/lib/supabase/auth-bridge";
-import { upsertUser } from "~/lib/supabase/users";
+import { setSupabaseAuthId, upsertUser } from "~/lib/supabase/users";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -208,6 +208,7 @@ export async function GET(request: Request) {
         try {
           const session = await bridgeOnshapeToSupabase(userData.id);
           await setSupabaseSession(session.accessToken, session.refreshToken);
+          await setSupabaseAuthId(userData.id, session.supabaseAuthId);
           console.log("[AUTH CALLBACK] Supabase session established");
         } catch (bridgeError) {
           // Non-fatal for now — RLS enforcement comes in a later migration

@@ -57,9 +57,8 @@ export function DeleteEquipmentDialog({
     return null;
   }
 
-  const firstImageUrl = Array.isArray(equipment.image_urls)
-    ? equipment.image_urls[0]
-    : null;
+  const imageUrls = equipment.image_urls as string[] | null;
+  const firstImageUrl = Array.isArray(imageUrls) ? imageUrls[0] : null;
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>

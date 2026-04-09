@@ -72,7 +72,7 @@ export function KanbanColumn({
     const twentyFourHoursAgo = now - 24 * 60 * 60 * 1000;
 
     const filtered = cards.filter((card) => {
-      const cardUpdated = new Date(card.date_updated).getTime();
+      const cardUpdated = new Date(card.date_updated!).getTime();
       return cardUpdated > twentyFourHoursAgo;
     });
 

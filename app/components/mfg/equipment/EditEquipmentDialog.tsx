@@ -40,7 +40,7 @@ export function EditEquipmentDialog({
   const [errors, setErrors] = useState<EquipmentFormErrors>({});
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const existingImages = Array.isArray(equipment?.image_urls)
-    ? equipment.image_urls
+    ? (equipment.image_urls as string[])
     : [];
 
   useEffect(() => {
