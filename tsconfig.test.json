@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "noEmit": false
+  },
+  "include": ["app/**/*.ts", "tests/**/*.ts"],
+  "exclude": ["node_modules", "tailwind.config.ts"]
+}
